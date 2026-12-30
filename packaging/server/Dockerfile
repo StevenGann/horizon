@@ -13,6 +13,10 @@
 # start writes /data/server.toml from HORIZON_* (EULA, WORLD, SEED, PORT, WHITELIST, PLAYERS, OP); later
 # starts use the file. Manage it with `docker exec horizon horizon-server status|cmd|backup|logs ...`.
 FROM rust:1-slim-bookworm AS build
+# aarch64 Linux: GNU ld cannot place calls in a binary this large, so the engine link fails
+# with R_AARCH64_CALL26 relocations truncated to fit the +/-128 MB branch range. lld does.
+RUN apt-get update && apt-get install -y --no-install-recommends lld && rm -rf /var/lib/apt/lists/*
+ENV RUSTFLAGS="-C link-arg=-fuse-ld=lld"
 WORKDIR /src
 COPY . .
 # Optional override for builds from a gitless source archive; git clones resolve HEAD from .git.
